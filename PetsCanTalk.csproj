@@ -5,7 +5,6 @@
     <TargetFramework>net6.0</TargetFramework>
 	<EnableHarmony>true</EnableHarmony>
 	<Platforms>AnyCPU;x64</Platforms>
-	<Gamepath>C:\Users\Haydar\Downloads\GAMES\Stardew Valley</Gamepath>
   </PropertyGroup>
 
   <ItemGroup>
