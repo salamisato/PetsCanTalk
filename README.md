@@ -10,9 +10,7 @@ This mod doesn't do anything on its own! For it to work, you need Content Patche
 
 ## For Mod Authors
 The targeted Content Patcher paths are:
-` Characters/Dialogue/PetTypeHere ` or ` Characters/Dialogue/PetNameHere `
-AND
-` Portraits/PetTypeHere ` or ` Portraits/PetNameHere `
+` Characters/Dialogue/PetTypeOrNameHere ` AND ` Portraits/PetTypeOrNameHere `
 
 For example:
 ` Portraits/Cat `
