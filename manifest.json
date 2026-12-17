@@ -1,0 +1,10 @@
+{
+  "Name": "Pets Can Talk",
+  "Author": "salamisato, aedenthorn",
+  "Version": "0.2.0",
+  "Description": "Updated version of aedenthorn's Animal Dialogue Framework which allows dialogue with pets, horses, and junimos to be added into the game.",
+  "UniqueID": "salamisato.PetsCanTalk",
+  "EntryDll": "PetsCanTalk.dll",
+  "MinimumApiVersion": "4.0.0",
+  "UpdateKeys": []
+}
