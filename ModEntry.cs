@@ -1,11 +1,12 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using HarmonyLib;
 using StardewModdingAPI;
 using StardewValley;
-using System.Collections.Generic;
-using System.Threading;
 
-namespace PetsCanTalk 
+namespace PetsCanTalk
 {
     /// <summary>The mod entry point.</summary>
     public partial class ModEntry : Mod
@@ -15,11 +16,9 @@ namespace PetsCanTalk
         public static IModHelper SHelper;
         public static ModConfig Config;
         public static ModEntry context;
-        public static Dictionary<Character, bool> genericPortraitList = new();
-        public static Dictionary<Character, bool> genericDialogueList = new();
+        public static Dictionary<Character, string> genericPortraitList = new();
+        public static Dictionary<Character, string> genericDialogueList = new();
 
-        /// <summary>The mod entry point, called after the mod is first loaded.</summary>
-        /// <param name="helper">Provides simplified APIs for writing mods.</param>
         public override void Entry(IModHelper helper)
         {
             Config = Helper.ReadConfig<ModConfig>();
@@ -35,13 +34,32 @@ namespace PetsCanTalk
             helper.Events.GameLoop.GameLaunched += GameLoop_GameLaunched;
             helper.Events.GameLoop.SaveLoaded += GameLoop_SaveLoaded;
 
+            ApplyPatches();
+        }
+
+        private void ApplyPatches()
+        {
             var harmony = new Harmony(ModManifest.UniqueID);
+            string breadcrumb = System.IO.Path.Combine(Helper.DirectoryPath, "patch-debug.txt");
+            try { System.IO.File.WriteAllText(breadcrumb, ""); } catch { }
+
             foreach (var type in typeof(ModEntry).Assembly.GetTypes())
             {
-                try { harmony.CreateClassProcessor(type).Patch(); }
-                catch (Exception ex) { Monitor.Log($"Patch failed for {type.Name}: {ex.Message}", LogLevel.Error); }
-            }
+                if (!type.GetCustomAttributes<HarmonyPatch>().Any())
+                    continue;
 
+                try { System.IO.File.AppendAllText(breadcrumb, $"patching {type.Name}\n"); } catch { }
+                try
+                {
+                    harmony.CreateClassProcessor(type).Patch();
+                    try { System.IO.File.AppendAllText(breadcrumb, "  ok\n"); } catch { }
+                }
+                catch (Exception ex)
+                {
+                    try { System.IO.File.AppendAllText(breadcrumb, $"  failed: {ex.Message}\n"); } catch { }
+                    Monitor.Log($"Patch failed for {type.Name}: {ex.Message}", LogLevel.Error);
+                }
+            }
         }
 
         private void GameLoop_SaveLoaded(object sender, StardewModdingAPI.Events.SaveLoadedEventArgs e)
