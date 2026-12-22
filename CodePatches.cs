@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -144,7 +144,7 @@ namespace PetsCanTalk
             }
         }
 
-        // Loads a portrait for pets, horses, and junimos 
+        // Loads a portrait for pets, horses, and junimos. For pets, the it will search for the pet's name, then breed (e.g. Cat_2), then type (e.g. Cat).
         [HarmonyPatch(typeof(NPC), nameof(NPC.Portrait), MethodType.Getter)]
         public class NPC_Portrait_Patch
         {
@@ -177,22 +177,12 @@ namespace PetsCanTalk
             {
                 if (!Config.ModEnabled || !IsAnimal(__instance))
                     return true;
-                if (genericPortraitList.TryGetValue(__instance, out var b))
+                if (!genericPortraitList.TryGetValue(__instance, out var sheet))
                 {
-                    __result = b ? GetTypeName(__instance) : __instance.Name;
-                    return false;
+                    sheet = ResolveSheetName<Texture2D>(__instance, "Portraits\\");
+                    genericPortraitList[__instance] = sheet;
                 }
-                try
-                {
-                    Game1.content.Load<Texture2D>("Portraits\\" + __instance.Name);
-                    genericPortraitList.Add(__instance, false);
-                    __result = __instance.Name;
-                }
-                catch
-                {
-                    genericPortraitList.Add(__instance, true);
-                    __result = GetTypeName(__instance);
-                }
+                __result = sheet;
                 return false;
             }
         }
@@ -204,22 +194,12 @@ namespace PetsCanTalk
             {
                 if (!Config.ModEnabled || !IsAnimal(__instance))
                     return true;
-                if (genericDialogueList.TryGetValue(__instance, out var b))
+                if (!genericDialogueList.TryGetValue(__instance, out var sheet))
                 {
-                    __result = b ? GetTypeName(__instance) : __instance.Name;
-                    return false;
+                    sheet = ResolveSheetName<Dictionary<string, string>>(__instance, "Characters\\Dialogue\\");
+                    genericDialogueList[__instance] = sheet;
                 }
-                try
-                {
-                    Game1.content.Load<Dictionary<string, string>>("Characters\\Dialogue\\" + __instance.Name);
-                    genericDialogueList.Add(__instance, false);
-                    __result = __instance.Name;
-                }
-                catch
-                {
-                    genericDialogueList.Add(__instance, true);
-                    __result = GetTypeName(__instance);
-                }
+                __result = sheet;
                 return false;
             }
         }
