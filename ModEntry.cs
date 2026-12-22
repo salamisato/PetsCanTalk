@@ -40,23 +40,17 @@ namespace PetsCanTalk
         private void ApplyPatches()
         {
             var harmony = new Harmony(ModManifest.UniqueID);
-            string breadcrumb = System.IO.Path.Combine(Helper.DirectoryPath, "patch-debug.txt");
-            try { System.IO.File.WriteAllText(breadcrumb, ""); } catch { }
 
             foreach (var type in typeof(ModEntry).Assembly.GetTypes())
             {
                 if (!type.GetCustomAttributes<HarmonyPatch>().Any())
                     continue;
-
-                try { System.IO.File.AppendAllText(breadcrumb, $"patching {type.Name}\n"); } catch { }
                 try
                 {
                     harmony.CreateClassProcessor(type).Patch();
-                    try { System.IO.File.AppendAllText(breadcrumb, "  ok\n"); } catch { }
                 }
                 catch (Exception ex)
                 {
-                    try { System.IO.File.AppendAllText(breadcrumb, $"  failed: {ex.Message}\n"); } catch { }
                     Monitor.Log($"Patch failed for {type.Name}: {ex.Message}", LogLevel.Error);
                 }
             }
